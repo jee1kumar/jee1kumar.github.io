@@ -32,20 +32,31 @@
     }
     .project-intro .return-link { display: inline-flex; gap: 9px; align-items: center; font-size: 14px }
     .return-link:hover { opacity: .75 }
-    .ict-album {
-      display: flex; align-items: center; gap: clamp(14px,2vw,30px); margin-top: clamp(26px,4vw,52px);
-      padding: 18px 0; border-block: 1px solid #393939;
+    #main [hidden] { display: none !important }
+    #ict-heading:focus { outline: none }
+    #main h1.album-title { font-size: clamp(35px,5vw,80px); max-width: 25ch; text-wrap: balance }
+    .ict-albums {
+      display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 44px clamp(18px,2.3vw,40px); margin-top: clamp(16px,2vw,34px);
     }
-    .ict-album[hidden], #event-cover[hidden], #back-icts[hidden] { display: none }
-    #event-cover { flex: none; width: clamp(72px,11vw,160px); aspect-ratio: 1.55; object-fit: cover; filter: none }
-    .ict-album small, #back-icts { font: 12px/1.4 Arial,sans-serif; color: #ccc }
-    .ict-album small { display: block; margin-bottom: 7px; text-transform: uppercase; letter-spacing: .13em }
-    .ict-album strong { font: 400 clamp(20px,2.3vw,36px)/1.12 Georgia,serif; letter-spacing: -.02em }
-    .ict-album svg { flex: none; margin-left: auto; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5 }
-    .ict-album:hover strong, #back-icts:hover { text-decoration: underline; text-underline-offset: 4px }
-    #back-icts { display: inline-block; margin-top: 20px; font-size: 15px }
-    #main h1.event-title { font-size: clamp(32px,5vw,80px); max-width: 23ch; text-wrap: balance }
-    @media (max-width: 480px) { #event-cover { width: 62px; aspect-ratio: .85 } .ict-album svg { width: 18px } }
+    .ict-album { display: block; min-width: 0 }
+    .ict-cover {
+      display: grid; place-items: center; overflow: hidden; aspect-ratio: 3/2;
+      background: #151515; color: #aaa; font: 14px/1.5 Arial,sans-serif;
+    }
+    .ict-cover img {
+      display: block; width: 100%; height: 100%; min-height: 0; min-width: 0;
+      grid-area: 1/1; object-fit: cover; filter: none; transition: transform .45s ease;
+    }
+    .ict-cover span { grid-area: 1/1 }
+    .ict-label { display: flex; gap: 12px; align-items: center; justify-content: space-between;
+      margin: 18px 0 10px; text-transform: uppercase; font: 11px/1.5 Arial,sans-serif; letter-spacing: .13em; color: #bcbcbc }
+    .ict-caption { display: flex; align-items: flex-start; gap: 16px; justify-content: space-between }
+    .ict-caption h2 { font: 400 clamp(25px,2.5vw,40px)/1.1 Georgia,serif; letter-spacing: -.025em; margin: 0; text-wrap: balance }
+    .ict-album svg { width: 24px; height: 24px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.5; margin-top: 4px }
+    .ict-album:focus-visible { outline: 2px solid currentColor; outline-offset: 5px }
+    @media (hover:hover) and (prefers-reduced-motion:no-preference) { .ict-album:hover img { transform: scale(1.025) } }
+    @media (max-width: 740px) { .ict-albums { grid-template-columns: 1fr } }
     .ict-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 20px }
     #photo-count { font: 14px/1.4 Arial,sans-serif; color: #bbb; margin: 0 }
     .ict-controls { display: flex; align-items: center; gap: 2px }
@@ -101,17 +112,11 @@
 </header>
 <main id="main">
   <section class="project-intro">
-    <a class="return-link" href="index.html#projects">
-      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg>All projects
+    <a class="return-link" id="ict-return" href="index.html#projects">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg><span id="ict-return-label">All projects</span>
     </a>
-    <a id="back-icts" href="#all" hidden>← All ICTS photographs</a>
-    <h1 id="ict-heading">International Centre for<br>Theoretical Sciences</h1>
-    <a class="ict-album" id="event-link" href="#worldsheet">
-      <img id="event-cover" alt="" hidden>
-      <span><small id="event-label">Subproject</small><strong id="event-name">Worldsheet String Theory and String Field Theory</strong></span>
-      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
-    </a>
-    <div class="ict-bar">
+    <h1 id="ict-heading" tabindex="-1">International Centre for<br>Theoretical Sciences</h1>
+    <div class="ict-bar" id="ict-bar" hidden>
       <p id="photo-count" role="status">Loading photographs…</p>
       <div class="ict-controls" role="group" aria-label="Thumbnail size" hidden>
         <button class="ict-button" id="large" aria-pressed="true" aria-label="Large thumbnails" title="Large thumbnails">
@@ -123,11 +128,28 @@
       </div>
     </div>
   </section>
-  <div id="ict-grid" role="region" aria-label="ICTS photographs"></div>
+  <section class="ict-albums" id="ict-albums" aria-label="ICTS albums">
+    <a class="ict-album" href="#home" id="archive-link">
+      <div class="ict-cover"><span id="archive-empty">Loading cover…</span><img id="archive-cover" alt="" hidden></div>
+      <div class="ict-label"><span>01 / Main section</span><span id="archive-count"></span></div>
+      <div class="ict-caption">
+        <h2 id="archive-name">ICTS: The Home</h2>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </div>
+    </a>
+    <a class="ict-album" href="#worldsheet" id="worldsheet-link">
+      <div class="ict-cover"><span id="worldsheet-empty">Loading cover…</span><img id="worldsheet-cover" alt="" hidden></div>
+      <div class="ict-label"><span>02 / Subproject</span><span id="worldsheet-count"></span></div>
+      <div class="ict-caption">
+        <h2 id="worldsheet-name">Worldsheet String Theory and String Field Theory</h2>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </div>
+    </a>
+  </section>
+  <div id="ict-grid" role="region" aria-label="ICTS photographs" hidden></div>
   <p id="ict-message" role="status" hidden></p>
   <noscript>Enable JavaScript to browse the gallery.</noscript>
-  <section class="next-project"><p class="eyebrow">CONTINUE EXPLORING</p><a href="www.tumblr.com/solivagant-studies
-    ">Studies of natural history</a></section>
+  <section class="next-project"><p class="eyebrow">CONTINUE EXPLORING</p><a href="https://www.tumblr.com/solivagant-studies">Studies of natural history</a></section>
 </main>
 <footer><span>© 2026 JM STUDIO · Jeevan & Mridula</span><a href="about.html">Behind the photographs</a><a href="#top">Back to top</a></footer>
 
@@ -155,22 +177,134 @@
   const count = byId("photo-count"), message = byId("ict-message");
   const controls = document.querySelector(".ict-controls");
   const heading = byId("ict-heading"), overview = heading.innerHTML;
-  const title = byId("event-name").textContent;
-  const album = Array.isArray(window.ICTS_PHOTOS) ? window.ICTS_PHOTOS : [];
-  const eventPhotos = album.filter(row => row[0] === "worldsheet");
-  const filePath = ([group, id], size) => "images/icts/" + group + "/" + size + "/" + id + ".webp";
-  if (eventPhotos.length) {
-    const cover = byId("event-cover");
-    cover.onerror = () => { cover.hidden = true; };
-    cover.hidden = false;
-    cover.src = filePath(eventPhotos[0], "thumbs");
-    byId("event-label").textContent = "Subproject · " + eventPhotos.length +
-      (eventPhotos.length === 1 ? " photograph" : " photographs");
-  }
+  // Upload loose WebP photos to images/icts/archive/ or images/icts/worldsheet/.
+  // Existing gallery.js rows and paired thumbs/ + views/ files remain supported.
+  // Public github.io sites use automatic discovery. For a custom domain fill in
+  // owner and repo. Set root to "docs" for /docs publishing, ref for another branch.
+  const config = {owner:"", repo:"", root:"", ref:"HEAD"};
+  const groups = ["archive","worldsheet"];
+  const albums = {archive:[],worldsheet:[]};
+  const folder = "images/icts/";
+  const names = new Intl.Collator("en",{numeric:true,sensitivity:"base"});
+  const encodePath = path => folder + path.split("/").map(encodeURIComponent).join("/");
+  const isWebP = name => /^[^./][^/]*\.webp?$/i.test(name);
+  const summary = n => n + (n === 1 ? " photograph" : " photographs");
+  const label = group => byId(group+"-name").textContent;
+  const activeGroup = () => {
+    if (location.hash === "#worldsheet") return "worldsheet";
+    if (location.hash === "#home" || location.hash === "#archive") return "archive";
+    return null;
+  };
   let photos = [], current = 0, compact = false, frame = 0, failed = 0;
+  let loaded = false, notice = "", generation = 0;
 
+  async function repositoryFiles() {
+    const match = location.hostname.match(/^([\w-]+)\.github\.io$/i);
+    const parts = location.pathname.split("/").filter(Boolean);
+    const owner = config.owner || match?.[1];
+    const repo = config.repo || (match && (parts.length > 1 ? decodeURIComponent(parts[0]) : match[0]));
+    if (!owner || !repo || location.protocol === "file:") return null;
+    const base = "https://api.github.com/repos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo) + "/git/trees/";
+    const root = config.root.replace(/^\/+|\/+$/g,"");
+    const prefix = (root ? root + "/" : "") + folder;
+    async function tree(ref, recursive=false) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
+      try {
+        const r = await fetch(base + encodeURIComponent(ref) + (recursive ? "?recursive=1" : ""), {signal:controller.signal});
+        if (!r.ok) throw Error("Unable to list photos");
+        const data = await r.json();
+        if (!Array.isArray(data.tree) || (!recursive && data.truncated)) throw Error("Incomplete folder list");
+        return data;
+      } finally { clearTimeout(timer); }
+    }
+    const all = await tree(config.ref,true);
+    const regular = x => x.type === "blob" && x.mode !== "120000";
+    if (!all.truncated) return all.tree.filter(x=>regular(x) && x.path.startsWith(prefix))
+      .map(x=>x.path.slice(prefix.length));
+    // A very large repository may have a truncated recursive listing.
+    // Follow only the ICTS directories instead of reading a partial result.
+    const part = async (parent, name) => {
+      const dir = parent.tree.find(x=>x.type==="tree" && x.path===name);
+      return dir ? tree(dir.sha) : {tree:[]};
+    };
+    let parent = await tree(config.ref);
+    for (const name of prefix.split("/").filter(Boolean)) parent = await part(parent,name);
+    const files = [];
+    for (const group of groups) {
+      const album = await part(parent,group);
+      for (const dir of ["","views","thumbs"]) {
+        const data = dir ? await part(album,dir) : album;
+        for (const item of data.tree.filter(regular)) files.push(group+"/"+(dir?dir+"/":"")+item.path);
+      }
+    }
+    return files;
+  }
+
+  function collect(files) {
+    const index = Array.isArray(window.ICTS_PHOTOS) ? window.ICTS_PHOTOS : [];
+    const paths = new Set(files || []);
+    for (const group of groups) {
+      const seen = new Set();
+      const add = (name, paired, width, height) => {
+        if (!isWebP(name) || seen.has(name)) return;
+        const dir = group + "/";
+        const version = dir + (paired ? "views/" : "") + name;
+        const small = dir + "thumbs/" + name;
+        const view = encodePath(version);
+        const thumb = paths.has(small) || (paired && !files) ? encodePath(small) : view;
+        const ratio = width > 0 && height > 0 ? width/height : null;
+        albums[group].push({thumb,view,ratio});
+        seen.add(name);
+      };
+      // Preserve the order and membership of the previous exported albums.
+      for (const row of index) {
+        if (!Array.isArray(row) || row[0] !== group || typeof row[1] !== "string") continue;
+        const file = row[1] + ".webp";
+        add(file,true,row[2],row[3]);
+      }
+      const listed = albums[group].length;
+      const direct = [];
+      for (const path of paths) {
+        if (!path.startsWith(group+"/")) continue;
+        const name = path.slice(group.length+1);
+        if (isWebP(name)) direct.push([name,false]);
+        else if (!listed && name.startsWith("views/") && isWebP(name.slice(6))) direct.push([name.slice(6),true]);
+      }
+      direct.sort((a,b)=>names.compare(a[0],b[0]) || Number(a[1])-Number(b[1]));
+      for (const [name,paired] of direct) add(name,paired);
+    }
+  }
+
+  function cover(group, token) {
+    const rows = albums[group];
+    const img = byId(group+"-cover"), empty = byId(group+"-empty");
+    byId(group+"-count").textContent = loaded ? summary(rows.length) : "";
+    img.hidden = true;
+    empty.hidden = false;
+    empty.textContent = !loaded ? "Loading cover…" : rows.length ? "Loading cover…" : "No photographs yet";
+    let index=0;
+    function next() {
+      if (token !== generation) return;
+      const item = rows[index++];
+      if (!item) { empty.textContent = "Cover unavailable"; return; }
+      let fallback = item.thumb !== item.view;
+      img.onload = () => {
+        if (token !== generation) return;
+        img.hidden = false;
+        empty.hidden = true;
+      };
+      img.onerror = () => {
+        if (token !== generation) return;
+        if (fallback) { fallback=false; img.src=item.view; }
+        else next();
+      };
+      img.src = item.thumb;
+    }
+    if (rows.length) next();
+  }
   // Fit each row to the available width using the images' natural proportions.
-  // Sizes come from the local index, so lazy images reserve the correct space.
+  // Use saved dimensions or the natural size once a loose photo loads.
   function layout() {
     frame = 0;
     const width = grid.clientWidth;
@@ -211,15 +345,19 @@
   }
 
   function show(index) {
-    if (!photos.length) return;
+    if (!photos.length || !activeGroup()) return;
     current = (index + photos.length) % photos.length;
     const src = photos[current].link.href;
     byId("position").textContent = (current+1) + " / " + photos.length;
     byId("web-copy").href = src;
-    byId("full-photo").alt = "ICTS photograph " + (current+1);
+    byId("full-photo").alt = label(activeGroup()) + " — photograph " + (current+1);
     const full = byId("full-photo");
     full.onerror = () => {
       full.onerror = null;
+      if (!photos[current] || photos[current].thumb === photos[current].link.getAttribute("href")) {
+        byId("position").textContent += " · Unavailable";
+        return;
+      }
       full.src = photos[current].thumb;
       byId("web-copy").href = full.src;
       byId("position").textContent += " · Preview only";
@@ -229,6 +367,7 @@
     if (!viewer.open) viewer.showModal();
   }
   viewer.onclose = () => {
+    if (viewer.open) return;
     byId("full-photo").onerror = null;
     byId("full-photo").removeAttribute("src");
   };
@@ -260,27 +399,50 @@
     }
   }
   function render() {
+    const token = ++generation;
     if (viewer.open) viewer.close();
-    const inEvent = location.hash === "#worldsheet";
-    if (inEvent) heading.textContent = title;
+    const group = activeGroup();
+    const inside = group !== null;
+    if (inside) heading.textContent = label(group);
     else heading.innerHTML = overview;
-    heading.classList.toggle("event-title", inEvent);
-    document.title = (inEvent ? title + " | " : "") + "ICTS | JM STUDIO";
-    byId("back-icts").hidden = !inEvent;
-    byId("event-link").hidden = inEvent;
-    grid.setAttribute("aria-label", inEvent ? title : "All ICTS photographs");
-    message.hidden = true;
-    failed = 0;
-    const rows = inEvent ? eventPhotos : album;
+    heading.classList.toggle("album-title", inside);
+    document.title = (inside ? label(group) : "ICTS") + " | JM STUDIO";
+    byId("ict-return").href = inside ? "#albums" : "index.html#projects";
+    byId("ict-return-label").textContent = inside ? "ICTS albums" : "All projects";
+    byId("ict-albums").hidden = inside;
+    byId("ict-bar").hidden = !inside;
+    grid.hidden = !inside;
+    grid.replaceChildren();
+    message.hidden = !notice;
+    message.textContent = notice;
+    photos = [];
+    current = failed = 0;
+    if (!inside) {
+      for (const name of groups) cover(name,token);
+      return;
+    }
+    grid.setAttribute("aria-label", label(group));
+    const rows = albums[group];
     const fragment = document.createDocumentFragment();
     photos = rows.map((row,i) => {
       const link = document.createElement("a"), img = document.createElement("img");
-      const tile = {link, ratio:row[2]/row[3], thumb:filePath(row,"thumbs")};
-      link.href = filePath(row,"views");
-      img.alt = (row[0] === "worldsheet" ? title : "ICTS") + " photograph " + (i+1);
+      const tile = {link, ratio:row.ratio || 1.5, thumb:row.thumb};
+      link.href = row.view;
+      img.alt = label(group) + " — photograph " + (i+1);
       img.decoding = "async";
       if (i >= 4) img.loading = "lazy";
+      if (!row.ratio) img.onload = () => {
+        if (token !== generation || !img.naturalHeight) return;
+        tile.ratio = img.naturalWidth/img.naturalHeight;
+        scheduleLayout();
+      };
       img.onerror = () => {
+        if (token !== generation) return;
+        if (tile.thumb !== row.view) {
+          tile.thumb = row.view;
+          img.src = row.view;
+          return;
+        }
         const index = photos.indexOf(tile);
         if (index < 0) return;
         photos.splice(index,1);
@@ -306,20 +468,31 @@
     grid.replaceChildren(fragment);
     layout();
     updateCount();
-    if (!rows.length) count.textContent = "No photographs yet.";
-    if (!Array.isArray(window.ICTS_PHOTOS)) {
-      count.textContent = "Gallery unavailable";
-      message.textContent = "The gallery index could not be loaded. Please upload images/icts/gallery.js with the web copies.";
-      message.hidden = false;
-    }
+    if (!rows.length) count.textContent = loaded ? "No photographs yet." : "Loading photographs…";
   }
   window.addEventListener("hashchange", () => {
     render();
-    heading.setAttribute("tabindex", "-1");
     heading.focus({preventScroll:true});
     window.scrollTo(0,0);
   });
-  render();
+  async function start() {
+    render();
+    let files = null;
+    // Optional local list for offline previews or hosts without public GitHub access.
+    const localFiles = /* ICTS-LIST */ null /* END-ICTS-LIST */;
+    try {
+      files = await repositoryFiles();
+    } catch {
+      if (!localFiles) notice = "The folder listing is temporarily unavailable. Only indexed photos can be shown.";
+    }
+    if (files === null) files = localFiles;
+    if (!files && !Array.isArray(window.ICTS_PHOTOS) && !notice)
+      notice = "No photo list found. Open the published GitHub Pages site or generate a local list.";
+    collect(files);
+    loaded = true;
+    render();
+  }
+  start();
 })();
 </script>
 </body>
